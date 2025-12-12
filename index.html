@@ -1,0 +1,1691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduMate - AI Study Assistant</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            color: #e0e0e0;
+            min-height: 100vh;
+        }
+        
+        html {
+            scroll-behavior: smooth;
+        }
+        
+        .text-gradient {
+            background: linear-gradient(135deg, #00d2ff 0%, #3a7bd5 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        .futuristic-card {
+            background: rgba(30, 30, 45, 0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(100, 100, 255, 0.2);
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+        
+        .futuristic-button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-weight: 600;
+            padding: 12px 24px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+        }
+        
+        .futuristic-button:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateX(-100%);
+            transition: transform 0.6s;
+            z-index: -1;
+        }
+        
+        .futuristic-button:hover:before {
+            transform: translateX(0);
+        }
+        
+        .futuristic-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .futuristic-button.processing {
+            animation: pulse 1.5s infinite;
+            background: linear-gradient(135deg, #4361ee 0%, #3a0ca3 100%);
+        }
+        
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(102, 126, 234, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(102, 126, 234, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(102, 126, 234, 0); }
+        }
+        
+        .futuristic-input, .futuristic-select {
+            background: rgba(20, 20, 35, 0.8);
+            border: 1px solid rgba(100, 100, 255, 0.3);
+            border-radius: 8px;
+            color: #e0e0e0;
+            padding: 12px;
+            transition: all 0.3s ease;
+        }
+        
+        .futuristic-input:focus, .futuristic-select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+        }
+        
+        .futuristic-textarea {
+            background: rgba(20, 20, 35, 0.8);
+            border: 1px solid rgba(100, 100, 255, 0.3);
+            border-radius: 8px;
+            color: #e0e0e0;
+            padding: 12px;
+            transition: all 0.3s ease;
+            min-height: 300px;
+        }
+        
+        .futuristic-textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+        }
+        
+        .futuristic-output {
+            background: rgba(20, 20, 35, 0.8);
+            border: 1px solid rgba(100, 100, 255, 0.3);
+            border-radius: 8px;
+            color: #e0e0e0;
+            padding: 20px;
+            min-height: 300px;
+            max-height: 600px;
+            overflow-y: auto;
+            line-height: 1.8;
+        }
+        
+        .futuristic-output h2 {
+            font-size: 1.5em;
+            font-weight: 700;
+            margin-top: 1.5em;
+            margin-bottom: 0.8em;
+            color: #667eea;
+        }
+        
+        .futuristic-output h3 {
+            font-size: 1.25em;
+            font-weight: 600;
+            margin-top: 1.2em;
+            margin-bottom: 0.6em;
+            color: #764ba2;
+        }
+        
+        .futuristic-output ul {
+            list-style-type: disc;
+            margin-left: 1.5em;
+            margin-bottom: 1em;
+        }
+        
+        .futuristic-output ol {
+            list-style-type: decimal;
+            margin-left: 1.5em;
+            margin-bottom: 1em;
+        }
+        
+        .futuristic-output li {
+            margin-bottom: 0.5em;
+            line-height: 1.6;
+        }
+        
+        .futuristic-output p {
+            margin-bottom: 1em;
+            line-height: 1.8;
+        }
+        
+        .futuristic-output::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        .futuristic-output::-webkit-scrollbar-track {
+            background: rgba(30, 30, 45, 0.5);
+            border-radius: 4px;
+        }
+        
+        .futuristic-output::-webkit-scrollbar-thumb {
+            background-color: #667eea;
+            border-radius: 4px;
+        }
+        
+        .futuristic-file-upload {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+        }
+        
+        .futuristic-file-upload-input {
+            position: absolute;
+            left: 0;
+            top: 0;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+        
+        .futuristic-file-button {
+            background: rgba(40, 40, 60, 0.8);
+            border: 1px solid rgba(100, 100, 255, 0.3);
+            border-radius: 8px;
+            color: #e0e0e0;
+            font-weight: 500;
+            padding: 10px 16px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .futuristic-file-button:hover {
+            background: rgba(60, 60, 80, 0.8);
+            border-color: #667eea;
+        }
+        
+        .futuristic-header {
+            background: rgba(20, 20, 35, 0.9);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(100, 100, 255, 0.2);
+        }
+        
+        .futuristic-logo {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            background: linear-gradient(135deg, #00d2ff 0%, #3a7bd5 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        .futuristic-nav-link {
+            color: #e0e0e0;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            position: relative;
+            cursor: pointer;
+        }
+        
+        .futuristic-nav-link:after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -5px;
+            left: 50%;
+            background: #667eea;
+            transition: all 0.3s ease;
+        }
+        
+        .futuristic-nav-link:hover {
+            color: #667eea;
+        }
+        
+        .futuristic-nav-link:hover:after {
+            width: 100%;
+            left: 0;
+        }
+        
+        .futuristic-section {
+            padding: 60px 0;
+        }
+        
+        .futuristic-heading {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+        
+        .futuristic-feature-card {
+            background: rgba(30, 30, 45, 0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(100, 100, 255, 0.2);
+            border-radius: 16px;
+            padding: 30px;
+            transition: all 0.3s ease;
+            height: 100%;
+        }
+        
+        .futuristic-feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+            border-color: rgba(102, 126, 234, 0.5);
+        }
+        
+        .futuristic-feature-icon {
+            font-size: 48px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 20px;
+        }
+        
+        .futuristic-footer {
+            background: rgba(10, 10, 20, 0.9);
+            border-top: 1px solid rgba(100, 100, 255, 0.2);
+            padding: 40px 0 20px 0;
+            color: #a0a0a0;
+        }
+        
+        .futuristic-scroll-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            z-index: 1000;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .futuristic-scroll-top.visible {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .futuristic-scroll-top:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        @media (max-width: 768px) {
+            .futuristic-section { padding: 40px 0; }
+            .futuristic-heading { font-size: 28px; }
+            .futuristic-feature-card { padding: 20px; margin-bottom: 20px; }
+            .futuristic-button { width: 100%; padding: 15px; font-size: 16px; margin-bottom: 10px; }
+            .futuristic-file-button { width: 100%; padding: 15px; font-size: 16px; margin-bottom: 10px; }
+            .futuristic-input, .futuristic-select, .futuristic-textarea { font-size: 16px; padding: 15px; }
+            .futuristic-output { min-height: 250px; max-height: 400px; }
+            .file-upload-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        }
+        
+        .file-item {
+            background: rgba(30, 30, 45, 0.8);
+            border: 1px solid rgba(100, 100, 255, 0.3);
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+        
+        .file-item:hover {
+            background: rgba(40, 40, 60, 0.8);
+            border-color: rgba(102, 126, 234, 0.5);
+        }
+        
+        .file-info {
+            display: flex;
+            align-items: center;
+        }
+        
+        .file-icon {
+            margin-right: 12px;
+            font-size: 20px;
+        }
+        
+        .file-details {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .file-name {
+            font-weight: 500;
+            color: #e0e0e0;
+        }
+        
+        .file-type {
+            font-size: 12px;
+            color: #a0a0a0;
+        }
+        
+        .remove-file {
+            background: rgba(255, 50, 50, 0.2);
+            color: #ff5050;
+            border: none;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .remove-file:hover {
+            background: rgba(255, 50, 50, 0.3);
+            transform: scale(1.1);
+        }
+        
+        .image-thumbnail {
+            border-radius: 8px;
+            border: 2px solid rgba(100, 100, 255, 0.3);
+            transition: all 0.3s ease;
+        }
+        
+        .image-thumbnail:hover {
+            transform: scale(1.05);
+            border-color: rgba(102, 126, 234, 0.5);
+        }
+        
+        .mcq-option {
+            background: rgba(30, 30, 45, 0.8);
+            border: 1px solid rgba(100, 100, 255, 0.3);
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .mcq-option:hover {
+            background: rgba(40, 40, 60, 0.8);
+            border-color: rgba(102, 126, 234, 0.5);
+        }
+        
+        .mcq-option.selected {
+            background: rgba(102, 126, 234, 0.3);
+            border-color: #667eea;
+        }
+        
+        .mcq-option.correct {
+            background: rgba(50, 200, 50, 0.3);
+            border-color: #32cd32;
+        }
+        
+        .mcq-option.incorrect {
+            background: rgba(255, 50, 50, 0.3);
+            border-color: #ff5050;
+        }
+        
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .error-message {
+            background: rgba(255, 50, 50, 0.2);
+            border-left: 4px solid #ff5050;
+            color: #ff9999;
+            padding: 12px;
+            border-radius: 0 8px 8px 0;
+            margin-top: 10px;
+            display: none;
+        }
+        
+        .info-message {
+            background: rgba(50, 150, 255, 0.2);
+            border-left: 4px solid #3296ff;
+            color: #99ccff;
+            padding: 12px;
+            border-radius: 0 8px 8px 0;
+            margin-top: 10px;
+            display: none;
+        }
+        
+        .mobile-menu {
+            display: none;
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: 80%;
+            max-width: 300px;
+            height: 100%;
+            background: rgba(20, 20, 35, 0.95);
+            backdrop-filter: blur(10px);
+            box-shadow: -5px 0 15px rgba(0, 0, 0, 0.3);
+            z-index: 1000;
+            transform: translateX(100%);
+            transition: transform 0.3s ease-in-out;
+        }
+        
+        .mobile-menu.active {
+            transform: translateX(0);
+        }
+        
+        .mobile-menu-header {
+            background: rgba(10, 10, 20, 0.8);
+            color: white;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(100, 100, 255, 0.2);
+        }
+        
+        .mobile-menu-content {
+            padding: 20px;
+        }
+        
+        .mobile-menu-content ul {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .mobile-menu-content li {
+            margin-bottom: 15px;
+        }
+        
+        .mobile-menu-content a {
+            color: #e0e0e0;
+            text-decoration: none;
+            font-size: 16px;
+            display: block;
+            padding: 10px 0;
+            transition: all 0.3s ease;
+        }
+        
+        .mobile-menu-content a:hover {
+            color: #667eea;
+        }
+        
+        .mobile-menu-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 999;
+        }
+        
+        .mobile-menu-overlay.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div id="intro-animation" class="fixed inset-0 z-50 flex items-center justify-center bg-gray-900">
+        <div class="text-center">
+            <div class="relative inline-block animate-bounce">
+                <i class="fas fa-robot text-6xl text-indigo-500"></i>
+                <div class="absolute -bottom-2 -right-2 w-4 h-4 bg-green-500 rounded-full animate-ping"></div>
+            </div>
+            <div class="mt-8 flex justify-center space-x-4">
+                <i class="fas fa-book text-3xl text-yellow-500 animate-pulse"></i>
+                <i class="fas fa-book-open text-3xl text-blue-500 animate-pulse" style="animation-delay: 0.2s"></i>
+                <i class="fas fa-bookmark text-3xl text-red-500 animate-pulse" style="animation-delay: 0.4s"></i>
+            </div>
+            <h2 class="mt-6 text-2xl font-bold text-gray-300">Loading EduMate...</h2>
+        </div>
+    </div>
+    
+    <div id="mobile-menu-overlay" class="mobile-menu-overlay"></div>
+    
+    <div id="mobile-menu" class="mobile-menu">
+        <div class="mobile-menu-header">
+            <h3 class="text-xl font-bold">EduMate</h3>
+            <button id="close-mobile-menu-btn" class="text-white text-2xl">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="mobile-menu-content">
+            <ul>
+                <li><a href="#learn-more" onclick="smoothScroll('learn-more'); closeMobileMenu();">Features</a></li>
+                <li><a href="#mcq-section" onclick="smoothScroll('mcq-section'); closeMobileMenu();">MCQ Challenge</a></li>
+                <li><a href="#about" onclick="smoothScroll('about'); closeMobileMenu();">About</a></li>
+                <li><a href="#contact" onclick="smoothScroll('contact'); closeMobileMenu();">Contact</a></li>
+            </ul>
+        </div>
+    </div>
+    
+    <header class="futuristic-header">
+        <div class="container mx-auto px-4 py-6">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center space-x-2">
+                    <i class="fas fa-robot text-3xl text-indigo-500"></i>
+                    <h1 class="text-2xl futuristic-logo">EduMate</h1>
+                </div>
+                <nav class="hidden md:block">
+                    <ul class="flex space-x-6">
+                        <li><a href="#learn-more" onclick="smoothScroll('learn-more')" class="futuristic-nav-link">Features</a></li>
+                        <li><a href="#mcq-section" onclick="smoothScroll('mcq-section')" class="futuristic-nav-link">MCQ Challenge</a></li>
+                        <li><a href="#about" onclick="smoothScroll('about')" class="futuristic-nav-link">About</a></li>
+                        <li><a href="#contact" onclick="smoothScroll('contact')" class="futuristic-nav-link">Contact</a></li>
+                    </ul>
+                </nav>
+                <button id="mobile-menu-btn" class="md:hidden text-xl text-gray-300">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+    
+    <section id="home" class="futuristic-section">
+        <div class="container mx-auto px-4 text-center">
+            <h2 class="text-4xl md:text-5xl futuristic-heading text-gradient">Your AI Study Companion</h2>
+            <p class="text-xl max-w-2xl mx-auto mb-8 text-gray-300">
+                EduMate simplifies complex concepts into student-friendly explanations. 
+                Get instant summaries of text, images, audio, and documents tailored to your learning level.
+            </p>
+            <div class="flex flex-col md:flex-row justify-center space-y-4 md:space-y-0 md:space-x-4">
+                <button onclick="smoothScroll('features')" class="futuristic-button">
+                    Try It Free
+                </button>
+                <button onclick="smoothScroll('mcq-section')" class="futuristic-button">
+                    MCQ Challenge
+                </button>
+            </div>
+        </div>
+    </section>
+    
+    <main id="features" class="futuristic-section">
+        <div class="max-w-4xl mx-auto px-4">
+            <h2 class="text-3xl font-bold text-center mb-2 text-gradient">Simplify Your Learning</h2>
+            <p class="text-center text-gray-400 mb-12">Paste your text, upload images, audio, or documents, and EduMate will make it student-friendly!</p>
+            
+            <div class="grid grid-cols-1 gap-8">
+                <div class="futuristic-card p-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-xl font-semibold text-gray-200">Your Content</h3>
+                        <div class="file-upload-buttons">
+                            <div class="futuristic-file-upload">
+                                <button class="futuristic-file-button">
+                                    <i class="fas fa-image mr-2"></i> Images
+                                </button>
+                                <input type="file" id="image-upload" accept="image/*" class="futuristic-file-upload-input" multiple>
+                            </div>
+                            <div class="futuristic-file-upload">
+                                <button class="futuristic-file-button">
+                                    <i class="fas fa-microphone mr-2"></i> Audio
+                                </button>
+                                <input type="file" id="audio-upload" accept="audio/*" class="futuristic-file-upload-input">
+                            </div>
+                            <div class="futuristic-file-upload">
+                                <button class="futuristic-file-button">
+                                    <i class="fas fa-file-alt mr-2"></i> Documents
+                                </button>
+                                <input type="file" id="document-upload" accept=".pdf,.doc,.docx,.ppt,.pptx,.txt" class="futuristic-file-upload-input" multiple>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <textarea id="input-text" class="futuristic-textarea w-full" placeholder="Paste your text here..."></textarea>
+                    
+                    <div id="images-container" class="mb-4 grid grid-cols-2 md:grid-cols-4 gap-4" style="display: none;"></div>
+                    
+                    <div id="files-container" class="mb-4 space-y-2" style="display: none;"></div>
+                    
+                    <div class="mt-4">
+                        <div class="flex justify-between items-center mb-2">
+                            <label for="customization-options" class="text-lg font-medium text-gray-200">Customization Options</label>
+                            <button id="copy-options-btn" class="futuristic-button text-sm px-3 py-1">
+                                <i class="fas fa-copy mr-1"></i> Copy
+                            </button>
+                        </div>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div>
+                                <label for="output-format" class="block text-sm font-medium text-gray-300 mb-1">Output Format</label>
+                                <select id="output-format" class="futuristic-select w-full">
+                                    <option value="paragraph">Paragraph</option>
+                                    <option value="bullet-points">Bullet Points</option>
+                                    <option value="numbered-list">Numbered List</option>
+                                    <option value="short-sentences">Short Sentences</option>
+                                </select>
+                            </div>
+                            
+                            <div>
+                                <label for="target-age" class="block text-sm font-medium text-gray-300 mb-1">Target Age Group</label>
+                                <select id="target-age" class="futuristic-select w-full">
+                                    <option value="5-10">5-10 years (Elementary)</option>
+                                    <option value="11-16">11-16 years (Middle/High School)</option>
+                                    <option value="16+">More than 16 years</option>
+                                </select>
+                            </div>
+                            
+                            <div>
+                                <label for="target-language" class="block text-sm font-medium text-gray-300 mb-1">Target Language</label>
+                                <select id="target-language" class="futuristic-select w-full">
+                                    <option value="en">English</option>
+                                    <option value="te">Telugu</option>
+                                    <option value="hi">Hindi</option>
+                                    <option value="es">Spanish</option>
+                                    <option value="fr">French</option>
+                                    <option value="de">German</option>
+                                    <option value="it">Italian</option>
+                                    <option value="pt">Portuguese</option>
+                                    <option value="ru">Russian</option>
+                                    <option value="ja">Japanese</option>
+                                    <option value="ko">Korean</option>
+                                    <option value="zh">Chinese</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-4">
+                            <label for="additional-instructions" class="block text-sm font-medium text-gray-300 mb-1">Additional Instructions (Optional)</label>
+                            <textarea id="additional-instructions" class="futuristic-textarea w-full" rows="2" placeholder="Enter how would you like the data to be simplified..." style="min-height: 80px;"></textarea>
+                        </div>
+                    </div>
+                    
+                    <button id="summarize-btn" class="futuristic-button w-full mt-4">
+                        <span id="btn-text">Simplify Content</span>
+                        <div id="loading-spinner" class="loading-spinner ml-2" style="display: none;"></div>
+                    </button>
+                    <div id="error-message" class="error-message"></div>
+                    <div id="info-message" class="info-message"></div>
+                </div>
+                
+                <div class="futuristic-card p-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-xl font-semibold text-gray-200">Simplified Version</h3>
+                        <div class="flex space-x-2">
+                            <button id="audio-output-btn" class="futuristic-button">
+                                <i class="fas fa-volume-up mr-2"></i> Audio
+                            </button>
+                            <button id="copy-btn" class="futuristic-button">
+                                <i class="fas fa-copy mr-2"></i> Copy
+                            </button>
+                        </div>
+                    </div>
+                    <div id="output-text" class="futuristic-output w-full">
+                        Your simplified content will appear here...
+                    </div>
+                    <div id="output-audio-container" class="mt-4" style="display: none;">
+                        <audio id="output-audio-player" controls class="w-full"></audio>
+                    </div>
+                    <div id="custom-audio-container" class="mt-4" style="display: none;">
+                        <div class="text-center text-gray-300 mb-2">
+                            <i class="fas fa-info-circle mr-2"></i>
+                            <span id="custom-audio-message">Using browser's built-in speech synthesis</span>
+                        </div>
+                        <div class="flex justify-center space-x-4">
+                            <button id="custom-play-btn" class="futuristic-button">
+                                <i class="fas fa-play"></i>
+                            </button>
+                            <button id="custom-pause-btn" class="futuristic-button" disabled>
+                                <i class="fas fa-pause"></i>
+                            </button>
+                            <button id="custom-stop-btn" class="futuristic-button" disabled>
+                                <i class="fas fa-stop"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="mt-4 flex items-center text-gray-400">
+                        <i class="fas fa-info-circle mr-2"></i>
+                        <span id="word-count">0 words</span>
+                        <span id="language-indicator" class="ml-4 hidden">
+                            <i class="fas fa-globe mr-1"></i>
+                            <span id="current-language">English</span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <div id="mcq-section" class="futuristic-section">
+        <div class="max-w-4xl mx-auto px-4">
+            <div class="futuristic-card p-6">
+                <h2 class="text-3xl font-bold text-center mb-6 text-gradient">MCQ Challenge</h2>
+                
+                <div id="mcq-rules" class="mb-6">
+                    <h3 class="text-xl font-semibold mb-3 text-indigo-400">How it works:</h3>
+                    <ul class="list-disc pl-6 text-gray-300 space-y-2 mb-4">
+                        <li>You'll be asked questions based on your paragraph and simplified content</li>
+                        <li>Number of questions depends on the amount of data provided</li>
+                        <li>Scoring system: Correct answer = +1, Wrong answer = 0</li>
+                        <li>Choose one of the correct answers for each question</li>
+                    </ul>
+                    
+                    <div class="bg-yellow-900 bg-opacity-30 border-l-4 border-yellow-500 p-4 mb-4">
+                        <div class="flex">
+                            <div class="flex-shrink-0">
+                                <i class="fas fa-exclamation-triangle text-yellow-500"></i>
+                            </div>
+                            <div class="ml-3">
+                                <p class="text-sm text-yellow-300">
+                                    <strong>Note:</strong> Please generate simplified content first before starting the MCQ challenge.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button id="start-mcq-btn" class="futuristic-button w-full">
+                        Start MCQ Challenge
+                    </button>
+                </div>
+                
+                <div id="mcq-container" style="display: none;">
+                    <div id="questions-container"></div>
+                    
+                    <div class="flex flex-col md:flex-row justify-center space-y-4 md:space-y-0 md:space-x-4 mt-6">
+                        <button id="submit-mcq-btn" class="futuristic-button">
+                            Submit Answers
+                        </button>
+                        <button id="reset-mcq-btn" class="futuristic-button">
+                            Reset
+                        </button>
+                    </div>
+                    
+                    <div id="score-display" class="mt-8 p-4 bg-indigo-900 bg-opacity-30 rounded-lg" style="display: none;">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-xl font-bold text-indigo-300">Your Score</h3>
+                            <div id="score-animation" class="text-3xl font-bold text-indigo-400"></div>
+                        </div>
+                        <p id="score-message" class="mt-2 text-gray-300"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div id="learn-more" class="futuristic-section">
+        <h2 class="text-3xl font-bold text-center mb-12 text-gradient">How EduMate Helps You</h2>
+        <div class="container mx-auto px-4">
+            <div class="relative overflow-hidden rounded-2xl futuristic-card p-8">
+                <div id="slides-container" class="flex transition-transform duration-500 ease-in-out">
+                    <div class="flex-shrink-0 w-full">
+                        <h3 class="text-2xl font-semibold mb-6 text-center text-indigo-400">Input Features</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <div class="futuristic-feature-card">
+                                <div class="futuristic-feature-icon">
+                                    <i class="fas fa-comment-alt"></i>
+                                </div>
+                                <h4 class="text-xl font-semibold mb-3 text-gray-200">Text Input</h4>
+                                <p class="text-gray-300 mb-4">
+                                    Paste any complex text from textbooks, articles or notes for simplification.
+                                </p>
+                                <ul class="text-sm text-gray-400 space-y-2">
+                                    <li class="flex items-start"><i class="fas fa-check text-green-500 mr-2 mt-1"></i> Handles long paragraphs</li>
+                                    <li class="flex items-start"><i class="fas fa-check text-green-500 mr-2 mt-1"></i> Preserves technical terms</li>
+                                    <li class="flex items-start"><i class="fas fa-check text-green-500 mr-2 mt-1"></i> Maintains original context</li>
+                                </ul>
+                            </div>
+                            <div class="futuristic-feature-card">
+                                <div class="futuristic-feature-icon">
+                                    <i class="fas fa-image"></i>
+                                </div>
+                                <h4 class="text-xl font-semibold mb-3 text-gray-200">Image Input</h4>
+                                <p class="text-gray-300 mb-4">
+                                    Upload textbook pages, diagrams or handwritten notes for explanation.
+                                </p>
+                                <ul class="text-sm text-gray-400 space-y-2">
+                                    <li class="flex items-start"><i class="fas fa-check text-green-500 mr-2 mt-1"></i> Supports JPG, PNG, PDF</li>
+                                    <li class="flex items-start"><i class="fas fa-check text-green-500 mr-2 mt-1"></i> Handles complex diagrams</li>
+                                    <li class="flex items-start"><i class="fas fa-check text-green-500 mr-2 mt-1"></i> Reads handwritten text</li>
+                                </ul>
+                            </div>
+                            <div class="futuristic-feature-card">
+                                <div class="futuristic-feature-icon">
+                                    <i class="fas fa-microphone"></i>
+                                </div>
+                                <h4 class="text-xl font-semibold mb-3 text-gray-200">Audio Input</h4>
+                                <p class="text-gray-300 mb-4">
+                                    Upload lecture recordings or voice notes for transcription and simplification.
+                                </p>
+                                <ul class="text-sm text-gray-400 space-y-2">
+                                    <li class="flex items-start"><i class="fas fa-check text-green-500 mr-2 mt-1"></i> Supports MP3, WAV, M4A</li>
+                                    <li class="flex items-start"><i class="fas fa-check text-green-500 mr-2 mt-1"></i> Handles multiple speakers</li>
+                                    <li class="flex items-start"><i class="fas fa-check text-green-500 mr-2 mt-1"></i> Works with background noise</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="flex-shrink-0 w-full">
+                        <h3 class="text-2xl font-semibold mb-6 text-center text-indigo-400">Document Support</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <div class="futuristic-feature-card">
+                                <div class="futuristic-feature-icon">
+                                    <i class="fas fa-file-pdf"></i>
+                                </div>
+                                <h4 class="text-xl font-semibold mb-3 text-gray-200">PDF Files</h4>
+                                <p class="text-gray-300 mb-4">
+                                    Upload PDF documents for instant text extraction and simplification.
+                                </p>
+                                <ul class="text-sm text-gray-400 space-y-2">
+                                    <li class="flex items-start"><i class="fas fa-check text-green-500 mr-2 mt-1"></i> Extracts text from all pages</li>
+                                    <li class="flex items-start"><i class="fas fa-check text-green-500 mr-2 mt-1"></i> Preserves document structure</li>
+                                    <li class="flex items-start"><i class="fas fa-check text-green-500 mr-2 mt-1"></i> Handles multi-page documents</li>
+                                </ul>
+                            </div>
+                            <div class="futuristic-feature-card">
+                                <div class="futuristic-feature-icon">
+                                    <i class="fas fa-file-word"></i>
+                                </div>
+                                <h4 class="text-xl font-semibold mb-3 text-gray-200">Word Documents</h4>
+                                <p class="text-gray-300 mb-4">
+                                    Upload Word documents (.doc, .docx) for content simplification.
+                                </p>
+                                <ul class="text-sm text-gray-400 space-y-2">
+                                    <li class="flex items-start"><i class="fas fa-check text-green-500 mr-2 mt-1"></i> Extracts text from paragraphs</li>
+                                    <li class="flex items-start"><i class="fas fa-check text-green-500 mr-2 mt-1"></i> Preserves formatting context</li>
+                                    <li class="flex items-start"><i class="fas fa-check text-green-500 mr-2 mt-1"></i> Handles complex documents</li>
+                                </ul>
+                            </div>
+                            <div class="futuristic-feature-card">
+                                <div class="futuristic-feature-icon">
+                                    <i class="fas fa-file-powerpoint"></i>
+                                </div>
+                                <h4 class="text-xl font-semibold mb-3 text-gray-200">PowerPoint & Text</h4>
+                                <p class="text-gray-300 mb-4">
+                                    Upload presentations (.ppt, .pptx) and text files (.txt) for simplification.
+                                </p>
+                                <ul class="text-sm text-gray-400 space-y-2">
+                                    <li class="flex items-start"><i class="fas fa-check text-green-500 mr-2 mt-1"></i> Extracts text from slides</li>
+                                    <li class="flex items-start"><i class="fas fa-check text-green-500 mr-2 mt-1"></i> Handles speaker notes</li>
+                                    <li class="flex items-start"><i class="fas fa-check text-green-500 mr-2 mt-1"></i> Supports plain text files</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="flex-shrink-0 w-full">
+                        <h3 class="text-2xl font-semibold mb-6 text-center text-indigo-400">Output Features</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <div class="futuristic-feature-card">
+                                <div class="futuristic-feature-icon">
+                                    <i class="fas fa-volume-up"></i>
+                                </div>
+                                <h4 class="text-xl font-semibold mb-3 text-gray-200">Audio Output</h4>
+                                <p class="text-gray-300 mb-4">
+                                    Convert simplified text into audio for listening on the go.
+                                </p>
+                                <ul class="text-sm text-gray-400 space-y-2">
+                                    <li class="flex items-start"><i class="fas fa-check text-green-500 mr-2 mt-1"></i> Clear pronunciation</li>
+                                    <li class="flex items-start"><i class="fas fa-check text-green-500 mr-2 mt-1"></i> Adjustable speed</li>
+                                    <li class="flex items-start"><i class="fas fa-check text-green-500 mr-2 mt-1"></i> Downloadable format</li>
+                                </ul>
+                            </div>
+                            <div class="futuristic-feature-card">
+                                <div class="futuristic-feature-icon">
+                                    <i class="fas fa-language"></i>
+                                </div>
+                                <h4 class="text-xl font-semibold mb-3 text-gray-200">Translation</h4>
+                                <p class="text-gray-300 mb-4">
+                                    Translate simplified content to multiple languages for global learning.
+                                </p>
+                                <ul class="text-sm text-gray-400 space-y-2">
+                                    <li class="flex items-start"><i class="fas fa-check text-green-500 mr-2 mt-1"></i> 12+ languages supported</li>
+                                    <li class="flex items-start"><i class="fas fa-check text-green-500 mr-2 mt-1"></i> Accurate translation</li>
+                                    <li class="flex items-start"><i class="fas fa-check text-green-500 mr-2 mt-1"></i> Maintains meaning</li>
+                                </ul>
+                            </div>
+                            <div class="futuristic-feature-card">
+                                <div class="futuristic-feature-icon">
+                                    <i class="fas fa-sliders-h"></i>
+                                </div>
+                                <h4 class="text-xl font-semibold mb-3 text-gray-200">Customization</h4>
+                                <p class="text-gray-300 mb-4">
+                                    Tailor output to your exact learning needs and preferences.
+                                </p>
+                                <ul class="text-sm text-gray-400 space-y-2">
+                                    <li class="flex items-start"><i class="fas fa-check text-green-500 mr-2 mt-1"></i> Adjust difficulty level</li>
+                                    <li class="flex items-start"><i class="fas fa-check text-green-500 mr-2 mt-1"></i> Choose output format</li>
+                                    <li class="flex items-start"><i class="fas fa-check text-green-500 mr-2 mt-1"></i> Add custom instructions</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="flex justify-center mt-6">
+                    <button id="prev-btn" class="mx-2 bg-gray-800 rounded-full p-3 shadow-lg hover:bg-gray-700 transition-all duration-300">
+                        <i class="fas fa-arrow-left text-indigo-400 text-xl"></i>
+                    </button>
+                    <button id="next-btn" class="mx-2 bg-gray-800 rounded-full p-3 shadow-lg hover:bg-gray-700 transition-all duration-300">
+                        <i class="fas fa-arrow-right text-indigo-400 text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <section id="key-features" class="futuristic-section">
+        <div class="container mx-auto px-4">
+            <h2 class="text-3xl font-bold text-center mb-12 text-gradient">Why Choose EduMate?</h2>
+            <div class="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div class="futuristic-card p-6">
+                    <h3 class="text-xl font-semibold mb-3 text-indigo-400">Multi-Format Support</h3>
+                    <p class="text-gray-300">
+                        EduMate works with text, images, audio, and various document formats - making it versatile for all your study materials.
+                    </p>
+                </div>
+                <div class="futuristic-card p-6">
+                    <h3 class="text-xl font-semibold mb-3 text-indigo-400">Fast & Accurate</h3>
+                    <p class="text-gray-300">
+                        Get simplified content in seconds with our powerful AI models. No more waiting for complex explanations.
+                    </p>
+                </div>
+                <div class="futuristic-card p-6">
+                    <h3 class="text-xl font-semibold mb-3 text-indigo-400">Completely Free</h3>
+                    <p class="text-gray-300">
+                        No hidden charges or premium tiers. EduMate is completely free to use for all students.
+                    </p>
+                </div>
+                <div class="futuristic-card p-6">
+                    <h3 class="text-xl font-semibold mb-3 text-indigo-400">Interactive Learning</h3>
+                    <p class="text-gray-300">
+                        Test your knowledge with our MCQ challenge feature that generates questions based on your content.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <section id="about" class="futuristic-section">
+        <div class="container mx-auto px-4">
+            <h2 class="text-3xl font-bold text-center mb-12 text-gradient">About EduMate</h2>
+            <div class="max-w-4xl mx-auto">
+                <div class="futuristic-card p-6 mb-8">
+                    <h3 class="text-xl font-semibold mb-4 text-indigo-400">Our Mission</h3>
+                    <p class="text-gray-300 mb-4">
+                        EduMate is dedicated to making education accessible and understandable for students of all ages. 
+                        We believe that complex concepts should never be a barrier to learning.
+                    </p>
+                </div>
+                <div class="futuristic-card p-6">
+                    <h3 class="text-xl font-semibold mb-4 text-indigo-400">Features</h3>
+                    <ul class="list-disc pl-6 text-gray-300 space-y-2">
+                        <li>Multi-format input support (text, images, audio, documents)</li>
+                        <li>Customizable output for different age groups and learning styles</li>
+                        <li>Translation capabilities for multilingual learning</li>
+                        <li>Interactive MCQ challenges to test comprehension</li>
+                        <li>Audio output for on-the-go learning</li>
+                        <li>Completely free to use for all students</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <section id="contact" class="futuristic-section">
+        <div class="container mx-auto px-4">
+            <h2 class="text-3xl font-bold text-center mb-12 text-gradient">Contact Us</h2>
+            <div class="max-w-md mx-auto futuristic-card p-8">
+                <div class="space-y-6">
+                    <div>
+                        <h3 class="text-lg font-semibold text-indigo-400 mb-2">Email</h3>
+                        <p class="text-gray-300">reddy.kuppila2006@gmail.com</p>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-semibold text-indigo-400 mb-2">Phone</h3>
+                        <p class="text-gray-300">9885665920</p>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-semibold text-indigo-400 mb-2">Development Team</h3>
+                        <p class="text-gray-300">Leader: Surrendra</p>
+                        <p class="text-gray-300">Members: Balaji, Tharun</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <footer class="futuristic-footer">
+        <div class="container mx-auto px-4">
+            <div class="text-center">
+                <div class="flex items-center justify-center space-x-2 mb-4">
+                    <i class="fas fa-robot text-2xl text-indigo-500"></i>
+                    <h3 class="text-xl futuristic-logo">EduMate</h3>
+                </div>
+                <p class="text-gray-400">Your AI-powered study assistant, making learning accessible and understandable for all students.</p>
+            </div>
+        </div>
+    </footer>
+    
+    <div id="scroll-top" class="futuristic-scroll-top">
+        <i class="fas fa-arrow-up"></i>
+    </div>
+    
+    <script>
+        let uploadedImages = [];
+        let uploadedFiles = [];
+        let currentSlide = 0;
+        let simplifiedText = '';
+        let mcqQuestions = [];
+        let userAnswers = {};
+        let speechSynthesis = window.speechSynthesis;
+        let speechUtterance = null;
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(() => {
+                document.getElementById('intro-animation').style.display = 'none';
+            }, 2000);
+            
+            initializeEventListeners();
+            initializeMobileMenu();
+            initializeScrollToTop();
+            initializeFeatureSlides();
+        });
+        
+        function initializeEventListeners() {
+            document.getElementById('image-upload').addEventListener('change', handleImageUpload);
+            document.getElementById('audio-upload').addEventListener('change', handleFileUpload);
+            document.getElementById('document-upload').addEventListener('change', handleFileUpload);
+            document.getElementById('summarize-btn').addEventListener('click', simplifyContent);
+            document.getElementById('copy-btn').addEventListener('click', copyToClipboard);
+            document.getElementById('copy-options-btn').addEventListener('click', copyOptions);
+            document.getElementById('audio-output-btn').addEventListener('click', generateAudio);
+            document.getElementById('start-mcq-btn').addEventListener('click', startMCQChallenge);
+            document.getElementById('submit-mcq-btn').addEventListener('click', submitMCQAnswers);
+            document.getElementById('reset-mcq-btn').addEventListener('click', resetMCQChallenge);
+            document.getElementById('custom-play-btn').addEventListener('click', playCustomAudio);
+            document.getElementById('custom-pause-btn').addEventListener('click', pauseCustomAudio);
+            document.getElementById('custom-stop-btn').addEventListener('click', stopCustomAudio);
+        }
+        
+        function handleImageUpload(event) {
+            const files = event.target.files;
+            const imagesContainer = document.getElementById('images-container');
+            
+            if (files.length > 0) {
+                imagesContainer.style.display = 'grid';
+                
+                for (let i = 0; i < files.length; i++) {
+                    const file = files[i];
+                    const reader = new FileReader();
+                    
+                    reader.onload = function(e) {
+                        const imageId = 'img-' + Date.now() + '-' + i;
+                        const imageElement = document.createElement('div');
+                        imageElement.className = 'relative';
+                        imageElement.id = imageId;
+                        
+                        imageElement.innerHTML = `
+                            <img src="${e.target.result}" alt="${file.name}" class="image-thumbnail w-full h-32 object-cover">
+                            <button class="absolute top-2 right-2 bg-red-500 text-white rounded-full w-6 h-6 flex items-center justify-center" onclick="removeImage('${imageId}')">
+                                <i class="fas fa-times text-xs"></i>
+                            </button>
+                        `;
+                        
+                        imagesContainer.appendChild(imageElement);
+                        uploadedImages.push({ id: imageId, file: file });
+                    };
+                    
+                    reader.readAsDataURL(file);
+                }
+            }
+        }
+        
+        function removeImage(imageId) {
+            const imageElement = document.getElementById(imageId);
+            if (imageElement) {
+                imageElement.remove();
+                uploadedImages = uploadedImages.filter(img => img.id !== imageId);
+                
+                if (uploadedImages.length === 0) {
+                    document.getElementById('images-container').style.display = 'none';
+                }
+            }
+        }
+        
+        function handleFileUpload(event) {
+            const files = event.target.files;
+            const filesContainer = document.getElementById('files-container');
+            
+            if (files.length > 0) {
+                filesContainer.style.display = 'block';
+                
+                for (let i = 0; i < files.length; i++) {
+                    const file = files[i];
+                    const fileId = 'file-' + Date.now() + '-' + i;
+                    
+                    let fileType = 'unknown';
+                    let icon = 'fa-file';
+                    
+                    if (file.type.startsWith('audio/')) {
+                        fileType = 'audio';
+                        icon = 'fa-music';
+                    } else if (file.type === 'application/pdf') {
+                        fileType = 'pdf';
+                        icon = 'fa-file-pdf';
+                    } else if (file.type.includes('word') || file.name.endsWith('.doc') || file.name.endsWith('.docx')) {
+                        fileType = 'document';
+                        icon = 'fa-file-word';
+                    } else if (file.type.includes('presentation') || file.name.endsWith('.ppt') || file.name.endsWith('.pptx')) {
+                        fileType = 'presentation';
+                        icon = 'fa-file-powerpoint';
+                    } else if (file.type === 'text/plain' || file.name.endsWith('.txt')) {
+                        fileType = 'text';
+                        icon = 'fa-file-alt';
+                    }
+                    
+                    const fileElement = document.createElement('div');
+                    fileElement.className = 'file-item';
+                    fileElement.id = fileId;
+                    
+                    fileElement.innerHTML = `
+                        <div class="file-info">
+                            <i class="fas ${icon} file-icon"></i>
+                            <div class="file-details">
+                                <div class="file-name">${file.name}</div>
+                                <div class="file-type">${fileType}</div>
+                            </div>
+                        </div>
+                        <button class="remove-file" onclick="removeFile('${fileId}')">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    `;
+                    
+                    filesContainer.appendChild(fileElement);
+                    uploadedFiles.push({ id: fileId, file: file, type: fileType });
+                }
+            }
+        }
+        
+        function removeFile(fileId) {
+            const fileElement = document.getElementById(fileId);
+            if (fileElement) {
+                fileElement.remove();
+                uploadedFiles = uploadedFiles.filter(file => file.id !== fileId);
+                
+                if (uploadedFiles.length === 0) {
+                    document.getElementById('files-container').style.display = 'none';
+                }
+            }
+        }
+        
+        function simplifyContent() {
+            const inputText = document.getElementById('input-text').value.trim();
+            const outputFormat = document.getElementById('output-format').value;
+            const targetAge = document.getElementById('target-age').value;
+            const additionalInstructions = document.getElementById('additional-instructions').value.trim();
+            const targetLanguage = document.getElementById('target-language').value;
+            
+            if (!inputText && uploadedImages.length === 0 && uploadedFiles.length === 0) {
+                showError('Please provide text or upload files to simplify.');
+                return;
+            }
+            
+            const summarizeBtn = document.getElementById('summarize-btn');
+            const btnText = document.getElementById('btn-text');
+            const loadingSpinner = document.getElementById('loading-spinner');
+            
+            summarizeBtn.classList.add('processing');
+            summarizeBtn.disabled = true;
+            btnText.textContent = 'Processing...';
+            loadingSpinner.style.display = 'inline-block';
+            
+            const formData = new FormData();
+            
+            if (inputText) {
+                formData.append('text', inputText);
+            }
+            
+            if (uploadedImages.length > 0 || uploadedFiles.length > 0) {
+                const allFiles = [
+                    ...uploadedImages.map(img => img.file),
+                    ...uploadedFiles.map(file => file.file)
+                ];
+                
+                allFiles.forEach(file => {
+                    formData.append('files', file);
+                });
+            }
+            
+            formData.append('output_format', outputFormat);
+            formData.append('target_age', targetAge);
+            formData.append('additional_instructions', additionalInstructions);
+            formData.append('target_language', targetLanguage);
+            
+            fetch('/simplify', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => {
+                if (!response.ok) {
+                    return response.json().then(data => {
+                        throw new Error(data.error || 'Something went wrong');
+                    });
+                }
+                return response.json();
+            })
+            .then(data => {
+                simplifiedText = data.simplified_text;
+                displaySimplifiedText(simplifiedText);
+                updateWordCount(simplifiedText);
+                
+                if (data.language !== 'en') {
+                    const languageNames = {
+                        'te': 'Telugu', 'hi': 'Hindi', 'es': 'Spanish', 'fr': 'French',
+                        'de': 'German', 'it': 'Italian', 'pt': 'Portuguese', 'ru': 'Russian',
+                        'ja': 'Japanese', 'ko': 'Korean', 'zh': 'Chinese'
+                    };
+                    
+                    document.getElementById('current-language').textContent = languageNames[data.language] || data.language;
+                    document.getElementById('language-indicator').classList.remove('hidden');
+                } else {
+                    document.getElementById('language-indicator').classList.add('hidden');
+                }
+                
+                showInfo('Content simplified successfully!');
+                document.getElementById('output-text').scrollIntoView({ behavior: 'smooth' });
+            })
+            .catch(error => {
+                showError(error.message || 'An error occurred while simplifying content.');
+                console.error('Error:', error);
+            })
+            .finally(() => {
+                summarizeBtn.classList.remove('processing');
+                summarizeBtn.disabled = false;
+                btnText.textContent = 'Simplify Content';
+                loadingSpinner.style.display = 'none';
+            });
+        }
+        
+        function displaySimplifiedText(text) {
+            const outputElement = document.getElementById('output-text');
+            const htmlContent = marked.parse(text);
+            outputElement.innerHTML = htmlContent;
+        }
+        
+        function updateWordCount(text) {
+            const wordCount = text.trim().split(/\s+/).length;
+            document.getElementById('word-count').textContent = `${wordCount} words`;
+        }
+        
+        function copyToClipboard() {
+            const outputText = simplifiedText;
+            
+            if (!outputText || outputText === 'Your simplified content will appear here...') {
+                showError('No content to copy. Please simplify some content first.');
+                return;
+            }
+            
+            navigator.clipboard.writeText(outputText)
+                .then(() => {
+                    showInfo('Copied to clipboard!');
+                })
+                .catch(err => {
+                    showError('Failed to copy text. Please try again.');
+                    console.error('Error copying text: ', err);
+                });
+        }
+        
+        function copyOptions() {
+            const outputFormat = document.getElementById('output-format').value;
+            const targetAge = document.getElementById('target-age').value;
+            const additionalInstructions = document.getElementById('additional-instructions').value.trim();
+            const targetLanguage = document.getElementById('target-language').value;
+            
+            const optionsText = `Output Format: ${outputFormat}\nTarget Age: ${targetAge}\nTarget Language: ${targetLanguage}\nAdditional Instructions: ${additionalInstructions || 'None'}`;
+            
+            navigator.clipboard.writeText(optionsText)
+                .then(() => {
+                    showInfo('Options copied to clipboard!');
+                })
+                .catch(err => {
+                    showError('Failed to copy options. Please try again.');
+                    console.error('Error copying options: ', err);
+                });
+        }
+        
+        function generateAudio() {
+            const outputText = simplifiedText;
+            const targetLanguage = document.getElementById('target-language').value;
+            
+            if (!outputText || outputText === 'Your simplified content will appear here...') {
+                showError('No content to convert to audio. Please simplify some content first.');
+                return;
+            }
+            
+            const audioBtn = document.getElementById('audio-output-btn');
+            const originalText = audioBtn.innerHTML;
+            audioBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> Generating...';
+            audioBtn.disabled = true;
+            
+            fetch('/generate-audio', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    text: outputText,
+                    language: targetLanguage
+                })
+            })
+            .then(response => {
+                if (!response.ok) {
+                    return response.json().then(data => {
+                        throw new Error(data.error || 'Something went wrong');
+                    });
+                }
+                return response.json();
+            })
+            .then(data => {
+                if (data.fallback) {
+                    document.getElementById('output-audio-container').style.display = 'none';
+                    document.getElementById('custom-audio-container').style.display = 'block';
+                    document.getElementById('custom-audio-message').textContent = data.message;
+                    
+                    speechUtterance = new SpeechSynthesisUtterance(data.text);
+                    speechUtterance.lang = data.language;
+                    speechUtterance.rate = 1.0;
+                    speechUtterance.pitch = 1.0;
+                    speechUtterance.volume = 1.0;
+                    
+                    document.getElementById('custom-play-btn').disabled = false;
+                    document.getElementById('custom-pause-btn').disabled = false;
+                    document.getElementById('custom-stop-btn').disabled = false;
+                } else {
+                    document.getElementById('custom-audio-container').style.display = 'none';
+                    document.getElementById('output-audio-container').style.display = 'block';
+                    
+                    const audioPlayer = document.getElementById('output-audio-player');
+                    audioPlayer.src = `data:audio/${data.format};base64,${data.audio_data}`;
+                    audioPlayer.load();
+                }
+                
+                showInfo('Audio generated successfully!');
+            })
+            .catch(error => {
+                showError(error.message || 'An error occurred while generating audio.');
+                console.error('Error:', error);
+            })
+            .finally(() => {
+                audioBtn.innerHTML = originalText;
+                audioBtn.disabled = false;
+            });
+        }
+        
+        function playCustomAudio() {
+            if (speechUtterance) {
+                speechSynthesis.speak(speechUtterance);
+            }
+        }
+        
+        function pauseCustomAudio() {
+            if (speechSynthesis.speaking) {
+                speechSynthesis.pause();
+            }
+        }
+        
+        function stopCustomAudio() {
+            if (speechSynthesis.speaking) {
+                speechSynthesis.cancel();
+            }
+        }
+        
+        function startMCQChallenge() {
+            if (!simplifiedText || simplifiedText === 'Your simplified content will appear here...') {
+                showError('Please simplify some content first before starting the MCQ challenge.');
+                return;
+            }
+            
+            const mcqBtn = document.getElementById('start-mcq-btn');
+            const originalText = mcqBtn.innerHTML;
+            mcqBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> Generating Questions...';
+            mcqBtn.disabled = true;
+            
+            fetch('/generate-mcq', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    content: simplifiedText
+                })
+            })
+            .then(response => {
+                if (!response.ok) {
+                    return response.json().then(data => {
+                        throw new Error(data.error || 'Something went wrong');
+                    });
+                }
+                return response.json();
+            })
+            .then(data => {
+                mcqQuestions = data.questions;
+                userAnswers = {};
+                
+                displayMCQQuestions();
+                
+                document.getElementById('mcq-rules').style.display = 'none';
+                document.getElementById('mcq-container').style.display = 'block';
+                
+                document.getElementById('mcq-section').scrollIntoView({ behavior: 'smooth' });
+            })
+            .catch(error => {
+                showError(error.message || 'An error occurred while generating questions.');
+                console.error('Error:', error);
+            })
+            .finally(() => {
+                mcqBtn.innerHTML = originalText;
+                mcqBtn.disabled = false;
+            });
+        }
+        
+        function displayMCQQuestions() {
+            const questionsContainer = document.getElementById('questions-container');
+            questionsContainer.innerHTML = '';
+            
+            mcqQuestions.forEach((question, index) => {
+                const questionElement = document.createElement('div');
+                questionElement.className = 'mb-8';
+                questionElement.innerHTML = `
+                    <div class="mb-4">
+                        <h3 class="text-lg font-semibold text-indigo-300">Question ${index + 1}:</h3>
+                        <p class="text-gray-300">${question.question}</p>
+                    </div>
+                    <div class="space-y-2">
+                        ${question.options.map((option, optionIndex) => `
+                            <div class="mcq-option" data-question="${question.id}" data-option="${optionIndex}">
+                                <div class="flex items-center">
+                                    <div class="w-6 h-6 rounded-full border-2 border-gray-400 mr-3 flex items-center justify-center">
+                                        <span class="text-xs">${String.fromCharCode(65 + optionIndex)}</span>
+                                    </div>
+                                    <p>${option}</p>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+                
+                questionsContainer.appendChild(questionElement);
+            });
+            
+            document.querySelectorAll('.mcq-option').forEach(option => {
+                option.addEventListener('click', selectMCQOption);
+            });
+        }
+        
+        function selectMCQOption(event) {
+            const selectedOption = event.currentTarget;
+            const questionId = selectedOption.dataset.question;
+            const optionIndex = selectedOption.dataset.option;
+            
+            userAnswers[questionId] = parseInt(optionIndex);
+            
+            document.querySelectorAll(`.mcq-option[data-question="${questionId}"]`).forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            
+            selectedOption.classList.add('selected');
+        }
+        
+        function submitMCQAnswers() {
+            if (Object.keys(userAnswers).length === 0) {
+                showError('Please answer at least one question before submitting.');
+                return;
+            }
+            
+            let correctCount = 0;
+            mcqQuestions.forEach(question => {
+                if (userAnswers[question.id] === question.correctAnswer) {
+                    correctCount++;
+                }
+            });
+            
+            mcqQuestions.forEach(question => {
+                const correctOptionIndex = question.correctAnswer;
+                const userOptionIndex = userAnswers[question.id];
+                
+                const correctOption = document.querySelector(`.mcq-option[data-question="${question.id}"][data-option="${correctOptionIndex}"]`);
+                if (correctOption) {
+                    correctOption.classList.add('correct');
+                }
+                
+                if (userOptionIndex !== undefined && userOptionIndex !== correctOptionIndex) {
+                    const incorrectOption = document.querySelector(`.mcq-option[data-question="${question.id}"][data-option="${userOptionIndex}"]`);
+                    if (incorrectOption) {
+                        incorrectOption.classList.add('incorrect');
+                    }
+                }
+            });
+            
+            const totalQuestions = mcqQuestions.length;
+            const percentage = Math.round((correctCount / totalQuestions) * 100);
+            
+            document.getElementById('score-animation').textContent = `${correctCount}/${totalQuestions}`;
+            document.getElementById('score-message').textContent = `You got ${correctCount} out of ${totalQuestions} questions correct (${percentage}%).`;
+            document.getElementById('score-display').style.display = 'block';
+            
+            document.getElementById('score-display').scrollIntoView({ behavior: 'smooth' });
+            
+            document.getElementById('submit-mcq-btn').disabled = true;
+        }
+        
+        function resetMCQChallenge() {
+            userAnswers = {};
+            
+            document.getElementById('mcq-rules').style.display = 'block';
+            document.getElementById('mcq-container').style.display = 'none';
+            document.getElementById('score-display').style.display = 'none';
+            document.getElementById('submit-mcq-btn').disabled = false;
+        }
+        
+        function smoothScroll(elementId) {
+            const element = document.getElementById(elementId);
+            if (element) {
+                element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+        
+        function showError(message) {
+            const errorElement = document.getElementById('error-message');
+            errorElement.textContent = message;
+            errorElement.style.display = 'block';
+            
+            setTimeout(() => {
+                errorElement.style.display = 'none';
+            }, 5000);
+        }
+        
+        function showInfo(message) {
+            const infoElement = document.getElementById('info-message');
+            infoElement.textContent = message;
+            infoElement.style.display = 'block';
+            
+            setTimeout(() => {
+                infoElement.style.display = 'none';
+            }, 5000);
+        }
+        
+        function initializeMobileMenu() {
+            const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+            const closeMobileMenuBtn = document.getElementById('close-mobile-menu-btn');
+            const mobileMenu = document.getElementById('mobile-menu');
+            const mobileMenuOverlay = document.getElementById('mobile-menu-overlay');
+            
+            mobileMenuBtn.addEventListener('click', () => {
+                mobileMenu.classList.add('active');
+                mobileMenuOverlay.classList.add('active');
+            });
+            
+            closeMobileMenuBtn.addEventListener('click', closeMobileMenu);
+            mobileMenuOverlay.addEventListener('click', closeMobileMenu);
+        }
+        
+        function closeMobileMenu() {
+            document.getElementById('mobile-menu').classList.remove('active');
+            document.getElementById('mobile-menu-overlay').classList.remove('active');
+        }
+        
+        function initializeScrollToTop() {
+            const scrollTopBtn = document.getElementById('scroll-top');
+            
+            window.addEventListener('scroll', () => {
+                if (window.pageYOffset > 300) {
+                    scrollTopBtn.classList.add('visible');
+                } else {
+                    scrollTopBtn.classList.remove('visible');
+                }
+            });
+            
+            scrollTopBtn.addEventListener('click', () => {
+                window.scrollTo({
+                    top: 0,
+                    behavior: 'smooth'
+                });
+            });
+        }
+        
+        function initializeFeatureSlides() {
+            const slidesContainer = document.getElementById('slides-container');
+            const prevBtn = document.getElementById('prev-btn');
+            const nextBtn = document.getElementById('next-btn');
+            const totalSlides = 3;
+            
+            prevBtn.addEventListener('click', () => {
+                currentSlide = (currentSlide - 1 + totalSlides) % totalSlides;
+                updateSlidePosition();
+            });
+            
+            nextBtn.addEventListener('click', () => {
+                currentSlide = (currentSlide + 1) % totalSlides;
+                updateSlidePosition();
+            });
+            
+            function updateSlidePosition() {
+                slidesContainer.style.transform = `translateX(-${currentSlide * 100}%)`;
+            }
+        }
+    </script>
+</body>
+</html>
